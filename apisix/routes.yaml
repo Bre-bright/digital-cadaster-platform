@@ -1,0 +1,33 @@
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: cadaster-routes
+spec:
+  http:
+  - name: registry-route
+    match:
+      hosts:
+      - "*"
+      paths:
+      - /registry/*
+    backend:
+      serviceName: registry-service
+      servicePort: 8001
+  - name: validation-route
+    match:
+      hosts:
+      - "*"
+      paths:
+      - /validation/*
+    backend:
+      serviceName: validation-service
+      servicePort: 8002
+  - name: search-route
+    match:
+      hosts:
+      - "*"
+      paths:
+      - /search/*
+    backend:
+      serviceName: search-service
+      servicePort: 8003

@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: validation-service
+  namespace: cadaster
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: validation-service
+  template:
+    metadata:
+      labels:
+        app: validation-service
+    spec:
+      containers:
+        - name: validation-service
+          image: validation-service:latest
+          ports:
+            - containerPort: 8002
+          env:
+            - name: DATABASE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: cadaster-db-secret
+                  key: DATABASE_USER
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cadaster-db-secret
+                  key: DATABASE_PASSWORD
+            - name: DATABASE_HOST
+              value: cadaster-postgres
+            - name: DATABASE_PORT
+              value: "5432"
+            - name: DATABASE_NAME
+              value: cadaster_db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: validation-service
+  namespace: cadaster
+spec:
+  selector:
+    app: validation-service
+  ports:
+    - protocol: TCP
+      port: 8002
+      targetPort: 8002
+  type: ClusterIP

@@ -1,0 +1,25 @@
+services:
+  cadaster-postgres:
+    image: postgres:15
+    container_name: cadaster-postgres
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - cadaster_data:/var/lib/postgresql/data
+
+  registry-service:
+    build: .
+    container_name: registry-service
+    env_file:
+      - .env
+    ports:
+      - "8001:8001"
+    depends_on:
+      - cadaster-postgres
+
+volumes:
+  cadaster_data:

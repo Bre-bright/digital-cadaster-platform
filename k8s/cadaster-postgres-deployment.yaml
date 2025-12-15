@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cadaster-postgres-pvc
+  namespace: cadaster
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cadaster-postgres
+  namespace: cadaster
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cadaster-postgres
+  template:
+    metadata:
+      labels:
+        app: cadaster-postgres
+    spec:
+      containers:
+        - name: cadaster-postgres
+          image: postgres:15
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: cadaster_db
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: cadaster-db-secret
+                  key: DATABASE_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cadaster-db-secret
+                  key: DATABASE_PASSWORD
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgres-data
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: cadaster-postgres-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadaster-postgres
+  namespace: cadaster
+spec:
+  selector:
+    app: cadaster-postgres
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
+  type: ClusterIP

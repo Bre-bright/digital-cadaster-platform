@@ -1,0 +1,16 @@
+apiVersion: apisix.apache.org/v2
+kind: ApisixPluginConfig
+metadata:
+  name: cadaster-plugins
+spec:
+  plugins:
+    - name: prometheus          # Enable metrics for Grafana/Prometheus
+      enable: true
+    - name: limit-count          # Simple rate-limiting example
+      enable: true
+      config:
+        count: 100
+        time_window: 60
+        key: remote_addr
+    - name: key-auth             # Optional: simple authentication via API key
+      enable: false
